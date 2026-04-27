@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K무당 - AI 사주팔자 운세</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Korean Traditional Inspired Colors */
+            --kr-blue: #0A2B5E;
+            --kr-red: #A3112E;
+            --kr-gold: #D4AF37;
+            --kr-gold-light: #F4D03F;
+            
+            /* Persona Colors */
+            --theme-arc: #00f2fe;
+            --theme-lin: #f6d365;
+            --theme-sunnyeo: #ff9a9e;
+            --theme-baekho: #ff0844;
+
+            /* Base Colors */
+            --bg-color: #0b0c10;
+            --surface-color: rgba(255, 255, 255, 0.03);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: radial-gradient(circle at top, var(--kr-blue) 0%, var(--bg-color) 70%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: var(--surface-color);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0 10px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--kr-gold-light), var(--kr-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .header p {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        /* Forms */
+        .form-section {
+            padding: 30px;
+            animation: fadeInUp 0.8s ease;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .form-section.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--kr-gold);
+            background: rgba(0, 0, 0, 0.4);
+        }
+        
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        option {
+            background: var(--bg-color);
+            color: white;
+        }
+
+        /* Persona Selection */
+        .section-title {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 20px;
+            margin: 30px 0 15px;
+            text-align: center;
+            color: var(--kr-gold-light);
+        }
+
+        .persona-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .persona-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .persona-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at center, var(--theme-color) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 0;
+        }
+
+        .persona-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .persona-card.selected {
+            border-color: var(--theme-color);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .persona-card.selected::before {
+            opacity: 0.15;
+        }
+
+        .persona-card[data-persona="arc"] { --theme-color: var(--theme-arc); }
+        .persona-card[data-persona="lin"] { --theme-color: var(--theme-lin); }
+        .persona-card[data-persona="sunnyeo"] { --theme-color: var(--theme-sunnyeo); }
+        .persona-card[data-persona="baekho"] { --theme-color: var(--theme-baekho); }
+
+        .persona-avatar-wrapper {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .persona-avatar-wrapper svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+        }
+
+        .persona-name {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .persona-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Button */
+        button.primary-btn {
+            background: linear-gradient(135deg, var(--kr-gold), #B8860B);
+            color: #000;
+            border: none;
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        button.primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+        }
+
+        button.primary-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Error */
+        .error {
+            background: rgba(163, 17, 46, 0.2);
+            border: 1px solid var(--kr-red);
+            color: #ff8a9f;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        .error.show { display: block; animation: shake 0.5s; }
+
+        /* Chat Interface */
+        .chat-section {
+            display: none;
+            flex-direction: column;
+            height: 80vh;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .chat-section.show {
+            display: flex;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid var(--surface-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+        }
+
+        .chat-header-info h2 {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+
+        .chat-header-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+
+        .msg-row {
+            display: flex;
+            width: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .msg-row.bot { justify-content: flex-start; }
+        .msg-row.user { justify-content: flex-end; }
+
+        .msg-avatar {
+            width: 36px;
+            height: 36px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .msg-content {
+            max-width: 80%;
+        }
+
+        .msg-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            margin-left: 5px;
+        }
+
+        .msg-bubble {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+
+        .bot .msg-bubble {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-top-left-radius: 4px;
+            color: #e0e0e0;
+        }
+
+        .user .msg-bubble {
+            background: var(--kr-blue);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 14px;
+            align-items: center;
+        }
+        .typing-dot {
+            width: 6px; height: 6px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Saju Card Bubble */
+        .saju-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .saju-item {
+            background: rgba(0,0,0,0.4);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--surface-border);
+        }
+        .saju-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+        .saju-val { font-size: 16px; font-weight: 700; color: var(--kr-gold); font-family: 'Noto Serif KR', serif; }
+
+        /* Score Bars */
+        .score-list {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .score-row {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+        .score-name { width: 50px; color: var(--text-secondary); }
+        .score-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--kr-gold), #ffdf73);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+        .score-val { width: 30px; text-align: right; font-weight: 700; color: var(--kr-gold-light); }
+
+        /* Chat Input Area */
+        .chat-input-area {
+            padding: 15px 20px;
+            background: rgba(0,0,0,0.5);
+            border-top: 1px solid var(--surface-border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            margin-bottom: 0;
+            background: var(--surface-color);
+            border-color: transparent;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--kr-gold);
+        }
+
+        .chat-send-btn {
+            background: var(--kr-gold);
+            color: #000;
+            border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        .chat-send-btn:hover { transform: scale(1.05); }
+        .chat-send-btn svg { width: 20px; height: 20px; fill: #000; }
+
+        /* Gumroad Button */
+        .subscribe-wrap {
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.02);
+            text-align: center;
+            border-top: 1px dotted var(--surface-border);
+        }
+        
+        .subscribe-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+        .subscribe-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+            .persona-grid { grid-template-columns: 1fr 1fr; }
+            .header h1 { font-size: 32px; }
+            .msg-content { max-width: 90%; }
+            .chat-section { height: 85vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header" id="mainHeader">
+            <h1>
+                <!-- Logo SVG (Traditional pattern mark) -->
+                <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#F4D03F"/>
+                            <stop offset="100%" stop-color="#D4AF37"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="url(#goldGrad)" stroke-width="4"/>
+                    <path d="M50 5 A45 45 0 0 1 95 50 A45 45 0 0 1 50 95 A45 45 0 0 0 50 5" fill="var(--kr-red)"/>
+                    <path d="M50 5 A45 45 0 0 0 5 50 A45 45 0 0 0 50 95 A45 45 0 0 1 50 5" fill="var(--kr-blue)"/>
+                    <circle cx="50" cy="27.5" r="8" fill="var(--kr-blue)"/>
+                    <circle cx="50" cy="72.5" r="8" fill="var(--kr-red)"/>
+                </svg>
+                K무당
+            </h1>
+            <p>당신의 사주팔자를 읽어주는 AI 운세</p>
+        </div>
+
+        <!-- Form Section -->
+        <div class="glass form-section" id="formSection">
+            <div class="error" id="errorMsg"></div>
+
+            <form id="sajuForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">이름 *</label>
+                        <input type="text" id="name" required placeholder="예: 김영희">
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">성별 *</label>
+                        <select id="gender" required>
+                            <option value="">선택하세요</option>
+                            <option value="남성">남성</option>
+                            <option value="여성">여성</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="birthDate">생년월일 *</label>
+                        <input type="date" id="birthDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="birthTime">태어난 시간 *</label>
+                        <input type="time" id="birthTime" required>
+                    </div>
+                </div>
+
+                <div class="section-title">당신을 도와줄 수호령을 선택하세요</div>
+                
+                <div class="persona-grid">
+                    <div class="persona-card" data-persona="arc">
+                        <div class="persona-avatar-wrapper" id="avatar-arc-form"></div>
+                        <div class="persona-name">아크</div>
+                        <div class="persona-desc">트렌디한 꽃미남 도령</div>
+                    </div>
+                    <div class="persona-card" data-persona="lin">
+                        <div class="persona-avatar-wrapper" id="avatar-lin-form"></div>
+                        <div class="persona-name">린</div>
+                        <div class="persona-desc">스타 강사 엄마</div>
+                    </div>
+                    <div class="persona-card" data-persona="sunnyeo">
+                        <div class="persona-avatar-wrapper" id="avatar-sunnyeo-form"></div>
+                        <div class="persona-name">선녀</div>
+                        <div class="persona-desc">신비로운 처녀보살</div>
+                    </div>
+                    <div class="persona-card" data-persona="baekho">
+                        <div class="persona-avatar-wrapper" id="avatar-baekho-form"></div>
+                        <div class="persona-name">백호</div>
+                        <div class="persona-desc">위엄 있는 장군</div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="selectedPersona" value="">
+
+                <button type="submit" class="primary-btn">✨ 나의 운세 묻기</button>
+            </form>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="glass chat-section" id="chatSection">
+            <div class="chat-header">
+                <div class="chat-header-avatar" id="chatHeaderAvatar"></div>
+                <div class="chat-header-info">
+                    <h2 id="chatHeaderName">페르소나 이름</h2>
+                    <p id="chatHeaderDesc">페르소나 설명</p>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will be injected here -->
+            </div>
+
+            <div class="chat-input-area" id="chatInputArea" style="display: none;">
+                <input type="text" id="questionInput" placeholder="미래에 대해 궁금한 것을 물어보세요..." autocomplete="off">
+                <button class="chat-send-btn" id="sendBtn">
+                    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </div>
+
+            <div class="subscribe-wrap" id="subscribeWrap" style="display: none;">
+                <a href="https://joyful773.gumroad.com/l/kmudang" target="_blank" class="subscribe-btn">
+                    💝 프리미엄 구독하고 매일 운세 보기 ($0.99/월)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '';
+        let currentSaju = null;
+        let selectedPersonaData = null;
+
+        // SVG Avatars Data
+        const avatarSVGs = {
+            arc: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00f2fe"/><stop offset="100%" stop-color="#4facfe"/></linearGradient></defs><rect x="20" y="20" width="60" height="60" rx="15" transform="rotate(45 50 50)" fill="none" stroke="url(#gArc)" stroke-width="4"/><rect x="35" y="35" width="30" height="30" rx="8" transform="rotate(45 50 50)" fill="url(#gArc)"/><circle cx="50" cy="50" r="5" fill="#fff"/></svg>`,
+            lin: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gLin" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f6d365"/><stop offset="100%" stop-color="#fda085"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="url(#gLin)" stroke-width="4"/><circle cx="50" cy="50" r="25" fill="url(#gLin)"/><path d="M50 15 L50 25 M50 75 L50 85 M15 50 L25 50 M75 50 L85 50 M25 25 L32 32 M68 68 L75 75 M25 75 L32 68 M68 25 L75 32" stroke="url(#gLin)" stroke-width="4" stroke-linecap="round"/></svg>`,
+            sunnyeo: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gSun" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff9a9e"/><stop offset="100%" stop-color="#fecfef"/></linearGradient></defs><path d="M50 20 Q65 40 50 60 Q35 40 50 20 Z" fill="url(#gSun)"/><path d="M30 40 Q50 50 40 70 Q20 50 30 40 Z" fill="url(#gSun)"/><path d="M70 40 Q50 50 60 70 Q80 50 70 40 Z" fill="url(#gSun)"/><circle cx="50" cy="55" r="10" fill="#fff" opacity="0.8"/></svg>`,
+            baekho: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gBaek" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff0844"/><stop offset="100%" stop-color="#ffb199"/></linearGradient></defs><polygon points="50,15 85,35 85,75 50,95 15,75 15,35" fill="none" stroke="url(#gBaek)" stroke-width="4"/><path d="M35 30 L65 70 M45 30 L75 70 M25 30 L55 70" stroke="url(#gBaek)" stroke-width="6" stroke-linecap="round"/></svg>`
+        };
+
+        const personaInfo = {
+            arc: { name: '꽃미남 도령 (아크)', desc: '트렌디한 사주 분석가', greeting: '어서 와, 여기까지 오느라 고생 많았지? 네 사주 데이터 보니까 요즘 좀 답답했겠더라. 내가 시원하게 풀어줄게.' },
+            lin: { name: '스타 강사 엄마 (린)', desc: '직설적 팩트 폭격 멘토', greeting: '자, 시간 없으니까 바로 본론부터 가자. 네 사주에 올해 들어온 기운이 심상치 않네. 똑바로 들어!' },
+            sunnyeo: { name: '처녀보살 (선녀)', desc: '부드러운 위로와 희망', greeting: '귀한 발걸음 하셨네요. 당신의 뒤로 흩날리는 꽃잎들이 참 서글퍼 보여요. 제가 따뜻하게 안아드릴게요.' },
+            baekho: { name: '장군 백호', desc: '강력한 수호자', greeting: '네 이놈! 어디서 감히 근심을 잔뜩 짊어지고 나타났느냐. 내 호랑이 기운으로 네 앞길을 열어주마!' }
+        };
+
+        // Inject SVGs into Form
+        Object.keys(avatarSVGs).forEach(key => {
+            document.getElementById(`avatar-${key}-form`).innerHTML = avatarSVGs[key];
+        });
+
+        // Date restriction
+        document.getElementById('birthDate').max = new Date().toISOString().split('T')[0];
+
+        // Persona Selection
+        document.querySelectorAll('.persona-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.persona-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                const persona = this.dataset.persona;
+                document.getElementById('selectedPersona').value = persona;
+                selectedPersonaData = personaInfo[persona];
+                selectedPersonaData.id = persona;
+                selectedPersonaData.svg = avatarSVGs[persona];
+            });
+        });
+
+        // Form Submit
+        document.getElementById('sajuForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const personaId = document.getElementById('selectedPersona').value;
+            if (!personaId) {
+                showError('수호령을 선택해주세요');
+                return;
+            }
+
+            hideError();
+            
+            // Gather data
+            const name = document.getElementById('name').value;
+            const gender = document.getElementById('gender').value;
+            const birthDate = document.getElementById('birthDate').value;
+            const birthTime = document.getElementById('birthTime').value;
+            const [year, month, day] = birthDate.split('-');
+            const [hour] = birthTime.split(':');
+
+            // Switch UI to Chat
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('mainHeader').style.display = 'none';
+            setupChatHeader();
+            document.getElementById('chatSection').classList.add('show');
+
+            // 1. User sends data
+            appendUserMessage(`${name} / ${gender} / ${birthDate} ${birthTime}`);
+
+            // 2. Bot starts typing
+            const typingId = appendTypingIndicator();
+
+            try {
+                const response = await fetch(`${API_URL}/api/fortune`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        year: parseInt(year), month: parseInt(month), day: parseInt(day), hour: parseInt(hour),
+                        gender, name, persona: personaId
+                    })
+                });
+
+                if (!response.ok) throw new Error('운세 생성 실패');
+                const data = await response.json();
+                currentSaju = data.saju;
+
+                removeMessage(typingId);
+
+                // 3. Bot sends Greeting
+                await appendBotMessage(selectedPersonaData.greeting, 500);
+
+                // 4. Bot sends Saju Data
+                await appendSajuMessage(currentSaju, 1000);
+
+                // 5. Bot sends Fortune
+                await appendBotMessage(data.fortune, 1500);
+
+                // 6. Bot sends Scores
+                await appendScoresMessage(data.dailyFortune, 1000);
+
+                // Enable Input
+                document.getElementById('chatInputArea').style.display = 'flex';
+                document.getElementById('subscribeWrap').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error:', error);
+                removeMessage(typingId);
+                appendBotMessage("미안해, 하늘의 기운을 읽는 중에 문제가 생겼어. 서버가 실행 중인지 확인해볼래?");
+            }
+        });
+
+        // Chat Features
+        function setupChatHeader() {
+            document.getElementById('chatHeaderAvatar').innerHTML = selectedPersonaData.svg;
+            document.getElementById('chatHeaderName').textContent = selectedPersonaData.name;
+            document.getElementById('chatHeaderDesc').textContent = selectedPersonaData.desc;
+        }
+
+        function scrollToBottom() {
+            const chat = document.getElementById('chatMessages');
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function createMsgRow(type) {
+            const row = document.createElement('div');
+            row.className = `msg-row ${type}`;
+            return row;
+        }
+
+        function appendUserMessage(text) {
+            const row = createMsgRow('user');
+            row.innerHTML = `<div class="msg-content"><div class="msg-bubble">${text}</div></div>`;
+            document.getElementById('chatMessages').appendChild(row);
+            scrollToBottom();
+        }
+
+        async function appendBotMessage(text, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const row = createMsgRow('bot');
+                    const formattedText = text.replace(/\n/g, '<br>');
+                    row.innerHTML = `
+                        <div class="msg-avatar">${selectedPersonaData.svg}</div>
+                        <div class="msg-content">
+                            <div class="msg-name">${selectedPersonaData.name}</div>
+                            <div class="msg-bubble">${formattedText}</div>
+                        </div>
+                    `;
+                    document.getElementById('chatMessages').appendChild(row);
+                    scrollToBottom();
+                    resolve();
+                }, delay);
+            });
+        }
+
+        async function appendSajuMessage(saju, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const row = createMsgRow('bot');
+                    row.innerHTML = `
+                        <div class="msg-avatar">${selectedPersonaData.svg}</div>
+                        <div class="msg-content">
+                            <div class="msg-name">${selectedPersonaData.name}</div>
+                            <div class="msg-bubble" style="background: rgba(212, 175, 55, 0.1); border-color: var(--kr-gold);">
+                                <div style="font-size: 13px; margin-bottom: 5px;">명식 분석 결과</div>
+                                <div class="saju-grid">
+                                    <div class="saju-item"><div class="saju-label">년주</div><div class="saju-val">${saju.year}</div></div>
+                                    <div class="saju-item"><div class="saju-label">월주</div><div class="saju-val">${saju.month}</div></div>
+                                    <div class="saju-item"><div class="saju-label">일주</div><div class="saju-val">${saju.day}</div></div>
+                                    <div class="saju-item"><div class="saju-label">시주</div><div class="saju-val">${saju.time}</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('chatMessages').appendChild(row);
+                    scrollToBottom();
+                    resolve();
+                }, delay);
+            });
+        }
+
+        async function appendScoresMessage(scores, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const row = createMsgRow('bot');
+                    
+                    const scoreMap = [
+                        { label: '전체운', val: scores.overall },
+                        { label: '재물운', val: scores.wealth },
+                        { label: '애정운', val: scores.love },
+                        { label: '건강운', val: scores.health },
+                        { label: '사업운', val: scores.career }
+                    ];
+
+                    let scoresHtml = scoreMap.map(s => `
+                        <div class="score-row">
+                            <div class="score-name">${s.label}</div>
+                            <div class="score-bar-bg"><div class="score-bar-fill" style="width: 0%" data-width="${s.val}%"></div></div>
+                            <div class="score-val">${s.val}</div>
+                        </div>
+                    `).join('');
+
+                    row.innerHTML = `
+                        <div class="msg-avatar">${selectedPersonaData.svg}</div>
+                        <div class="msg-content" style="width: 100%; max-width: 300px;">
+                            <div class="msg-name">${selectedPersonaData.name}</div>
+                            <div class="msg-bubble">
+                                <div style="font-size: 14px; margin-bottom: 10px;">오늘의 운세 지수</div>
+                                <div class="score-list">${scoresHtml}</div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('chatMessages').appendChild(row);
+                    scrollToBottom();
+                    
+                    // Animate bars
+                    setTimeout(() => {
+                        row.querySelectorAll('.score-bar-fill').forEach(bar => {
+                            bar.style.width = bar.dataset.width;
+                        });
+                    }, 100);
+
+                    resolve();
+                }, delay);
+            });
+        }
+
+        function appendTypingIndicator() {
+            const id = 'typing-' + Date.now();
+            const row = createMsgRow('bot');
+            row.id = id;
+            row.innerHTML = `
+                <div class="msg-avatar">${selectedPersonaData.svg}</div>
+                <div class="msg-content">
+                    <div class="msg-bubble typing-indicator">
+                        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('chatMessages').appendChild(row);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // Future Question Logic
+        async function askFuture() {
+            const input = document.getElementById('questionInput');
+            const question = input.value.trim();
+            if (!question) return;
+
+            input.value = '';
+            appendUserMessage(question);
+            const typingId = appendTypingIndicator();
+
+            try {
+                const response = await fetch(`${API_URL}/api/ask-future`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('name').value,
+                        persona: selectedPersonaData.id,
+                        question: question,
+                        saju: currentSaju
+                    })
+                });
+
+                if (!response.ok) throw new Error('답변 생성 실패');
+                const data = await response.json();
+                
+                removeMessage(typingId);
+                appendBotMessage(data.answer);
+            } catch (error) {
+                console.error('Error:', error);
+                removeMessage(typingId);
+                appendBotMessage("으음, 기운이 흩어져서 잘 안 보이네. 다시 한번 물어봐줄래?");
+            }
+        }
+
+        document.getElementById('sendBtn').addEventListener('click', askFuture);
+        document.getElementById('questionInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') askFuture();
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        function hideError() {
+            document.getElementById('errorMsg').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
